@@ -1,0 +1,5 @@
+{
+  "name": "Silver-StreamR Gateway",
+  "description": "Secure backend API gateway for Silver-StreamR Android protecting Primary BaaS credentials with authenticated, validated proxying.",
+  "requestFramePermissions": []
+}

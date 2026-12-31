@@ -1,0 +1,27 @@
+{
+  "name": "silver-streamr-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Secure backend API gateway for Silver-StreamR Android.",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "lint": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
+  }
+}

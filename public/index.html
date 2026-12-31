@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Silver-StreamR Gateway</title>
+    <meta
+      name="description"
+      content="Secure backend API gateway for Silver-StreamR Android protecting Primary BaaS credentials with authenticated, validated proxying."
+    />
+    <meta property="og:title" content="Silver-StreamR Gateway" />
+    <meta
+      property="og:description"
+      content="Secure backend API gateway for Silver-StreamR Android protecting Primary BaaS credentials with authenticated, validated proxying."
+    />
+    <style>
+      :root {
+        --bg: #f6f8fa;
+        --surface: #ffffff;
+        --border: #d8dee4;
+        --text: #1f2328;
+        --muted: #59636e;
+        --accent: #0f4c5c;
+        --accent-soft: #e6f0f2;
+        --code-bg: #f0f3f6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+
+      header {
+        margin-bottom: 28px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1.15rem;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin-bottom: 18px;
+      }
+
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .node {
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: 1px solid #c6dce0;
+      }
+
+      .arrow {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.86em;
+        background: var(--code-bg);
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        color: var(--text);
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      .method {
+        font-weight: 700;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Silver-StreamR Gateway</h1>
+        <p>
+          Secure backend API gateway for Silver-StreamR Android. Authenticates and validates client
+          requests while keeping Primary BaaS credentials strictly server-side.
+        </p>
+      </header>
+
+      <section>
+        <h2>Architecture</h2>
+        <div class="flow" aria-label="Request flow">
+          <span class="node">Android Native Client</span>
+          <span class="arrow">→</span>
+          <span class="node">Silver-StreamR Gateway (Node.js)</span>
+          <span class="arrow">→</span>
+          <span class="node">Primary BaaS</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>API Endpoints</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Auth</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method">GET</span></td>
+              <td><code>/health</code></td>
+              <td>None</td>
+              <td>Readiness probe for the gateway process.</td>
+            </tr>
+            <tr>
+              <td><span class="method">GET</span></td>
+              <td><code>/api/v1/info</code></td>
+              <td>None</td>
+              <td>Returns the gateway API contract and boolean configuration flags.</td>
+            </tr>
+            <tr>
+              <td><span class="method">POST</span></td>
+              <td><code>/api/v1/auth/token</code></td>
+              <td><code>X-Client-Key</code></td>
+              <td>
+                Validates <code>{ "deviceId": "..." }</code> and issues a short-lived HS256 Bearer
+                token.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="method">ALL</span></td>
+              <td><code>/api/v1/proxy/*</code></td>
+              <td><code>Bearer</code></td>
+              <td>
+                Validates path boundaries, injects <code>BAAS_API_KEY</code> server-side, and
+                forwards requests to <code>BAAS_BASE_URL</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Security &amp; Environment Variables</h2>
+        <ul>
+          <li><code>BAAS_BASE_URL</code> and <code>BAAS_API_KEY</code> — Primary BaaS upstream connection, stored only on the server.</li>
+          <li><code>BAAS_AUTH_HEADER</code> and <code>BAAS_AUTH_SCHEME</code> — Optional header configuration (defaults to <code>Authorization: Bearer</code>).</li>
+          <li><code>GATEWAY_API_SECRET</code> — Signing secret for short-lived client Bearer tokens.</li>
+          <li><code>ANDROID_CLIENT_KEY</code> — Shared client key required by <code>POST /api/v1/auth/token</code>.</li>
+          <li><code>ALLOWED_ORIGINS</code> — Optional comma-separated CORS allowlist for browser clients.</li>
+          <li><code>ALLOWED_PROXY_PREFIXES</code> — Optional comma-separated path allowlist for upstream routes.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
